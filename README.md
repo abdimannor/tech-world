@@ -1,69 +1,62 @@
 # Tech World
 
-Live: [tech-world-zeta.vercel.app](https://tech-world-zeta.vercel.app/)
+Both lines under the heading on this page are `<p>`, yet one is red and the other blue. After this lesson you can say which rule in the stylesheet reaches each line, and why `.highlight` beats `p` when both set a colour: its specificity is (0, 1, 0), and that is larger than (0, 0, 1).
 
-Lesson 2 of 4 in a small web course built from my first coursework pages from 2023. Each lesson keeps the original exercise, explains it, and adds something to try; a course bar at the top tracks which lessons you have finished (stored only in your browser) and links to the next one.
+Lesson 2 of 4 in Webbkursen, a short web course built from my first coursework pages. Live: [tech-world-zeta.vercel.app](https://tech-world-zeta.vercel.app/) · Svenska: [README.sv.md](README.sv.md)
 
-Lektion 1: [Hello Web](https://hello-web-kappa.vercel.app/) · Lektion 2: Tech World (this one) · Lektion 3: [Link Lab](https://link-lab-flax.vercel.app/) · Lektion 4: [Dress Code](https://dress-code-bay.vercel.app/)
+## Selectors decide what a rule reaches
 
-An early exercise, from 2023, in classes and an external stylesheet. The page is a short Swedish advert for a technology programme: a heading, two lines of text in different colours, a picture, and a link to the design and product development programme at NTI Gymnasiet in Helsingborg.
+The page is a short Swedish advert for a technology programme: a heading, two lines of text, a photo and a link to the design and product development programme at NTI Gymnasiet in Helsingborg. All of its styling comes from one external file, `style.css`, loaded with `<link rel="stylesheet">`.
 
-## The reworked version
+A rule reaches an element through its selector. An element selector such as `p` matches every paragraph. A class selector such as `.highlight` matches only the elements that carry the class, whatever their tag. When two rules that match the same element set the same property, the more specific selector wins, and a class counts for more than any number of element names. That is why the red line can share a tag with every other paragraph and still look different.
 
-The text and the link are unchanged; the page is now a dark card with the photo on top. The original is in the git history.
+The stylesheet from 2023 had two rules, `.red-text { color: red; }` and `.blue-text { color: blue; }` (still in commit `a80a5a5`). The reworked `style.css` keeps element rules (`body`, `h1`, `p`, `img`, `a`) for the base and class rules (`.card`, `.highlight`, `.slogan`, `.cta`) for the exceptions. `.red-text` became `.highlight` and `.blue-text` became `.slogan`, names that stay true when the colours change, as they then did: both are lighter so they stay readable on the dark card.
 
-- **Still one external stylesheet.** `index.html` loads `style.css` with `<link rel="stylesheet">`; there are no inline styles or `<style>` blocks.
-- **Element selectors vs class selectors.** `style.css` is split in two commented parts. Element selectors (`body`, `h1`, `p`, `img`, `a`) set the base for every element of that type. Class selectors (`.highlight`, `.slogan`, `.cta`, `.card`) let two paragraphs that share the `<p>` tag look different.
-- **Renamed classes.** `.red-text` is now `.highlight` and `.blue-text` is now `.slogan`. The old names described the look; the new ones describe the role, so they stay true if the colours change (as they did here: both are lighter for contrast on the dark background).
-- **Smaller fixes.** The `<br>` is gone; the link is a button-style call to action with a visible focus outline. The image has width and height set and a more specific alt text. The layout is responsive.
+## What the page asks of you
 
-## On the page now
+The lesson page lets you pick one of four rules from the stylesheet and see which lines of the card it hits. A checkbox strips the classes from the HTML; the class rules then hit nothing, and both lines fall back to the `p` rule. The task below it asks for a selector that hits "Förverkliga dina teknikdrömmar!" and nothing else in a three-element snippet. Too broad and it tells you how many extra elements you caught; exact, and the course bar marks the lesson as done.
 
-- **Selector inspector.** Point at any element of the card to see which element and class selectors from `style.css` match it and what colour results. A rename switch swaps the class names so the class rules stop matching.
-- **Name the selector.** A quiz frames one element of the card and asks which selector styles it. Finishing it marks the lesson done.
+`original.html` holds the reworked exercise with two tools beside it. The selector inspector lists the element and class rules from `style.css` that match whatever part of the card you hover, tab to or click, with the colour that results; a switch renames the classes so you can watch the class rules stop matching. The quiz frames five parts of the card in turn and asks which selector gives each its look. Finishing the quiz also marks the lesson as done.
 
-- **Selektorverkstan** (`workbench.html`): the lesson on how a browser *matches* selectors. See below.
+Selektorverkstan (`workbench.html`) asks the next question: how does the browser decide what a selector matches at all? Type any selector and the browser's own `querySelectorAll` runs it against a sample document (`dokument.html`) built from the page's content. Matches are outlined in the document and in an element tree, and an invalid selector gets a plain message. Each compound part shows its specificity as (a, b, c), and a list of steps reads the selector from right to left, the way engines test it, counting the elements left after each part is added. Twelve levels then outline a set of elements and ask for a selector that selects exactly that set, from type and class selectors through the four combinators, attribute selectors, `:not()`, `:nth-child()` and `:has()`. An answer is right when its matches equal the targets, so any equivalent selector passes. Solved levels are saved in `localStorage`.
 
-The course bar, the next-lesson block and the motion switch come from `course.css` and `course.js`, which are identical in all four repos.
+## How it is built
 
-## Selektorverkstan: how a browser matches selectors
+Plain HTML, CSS and JavaScript, with no build step.
 
-The 2023 exercise put `p` next to `.red-text`: one rule hits every paragraph, the other only the paragraph that opts in. The workbench page asks the next question: how does the browser decide what a selector matches, and which rule wins when several do?
+- `index.html` is the lesson, with its demo and task in `lesson.js`. It shows `original.html` in a frame.
+- `inspector.js` reads the rules of `style.css` through `document.styleSheets` and tests each selector with `element.matches()`. `quiz.js` runs the five questions.
+- `workbench.js` runs the workbench and the levels. `specificity.js` computes (a, b, c) following [Selectors Level 4, section 15](https://www.w3.org/TR/selectors-4/#specificity-rules): `:is()`, `:not()` and `:has()` take their most specific argument, `:where()` counts zero, and `:nth-child(… of S)` is one pseudo-class plus `S`.
+- `course.css` and `course.js` draw the course bar, the link to the next lesson and the motion button, byte-identical in all four lessons. Progress is stored in `localStorage` and carried between the lesson sites as `#done=` on the course links. Motion is on by default; the pause button turns it off and the choice is remembered.
 
-- **Type any selector.** It runs through the browser's own `querySelectorAll` against a small sample document (`dokument.html`, built from this page's own content: the card, a menu, a list of topics). Matches are outlined in the rendered document and in an element tree. An invalid selector gets a plain message instead of breaking the page.
-- **Parts and specificity.** The selector is split into compound selectors and combinators, and each part shows its (a, b, c). `specificity.js` follows [Selectors Level 4, section 15](https://www.w3.org/TR/selectors-4/#specificity-rules): `:is()`, `:not()` and `:has()` take the most specific argument, `:where()` counts zero, `:nth-child(… of S)` is one pseudo-class plus `S`.
-- **Right to left.** Engines test the rightmost compound first and then walk up or back through the tree. The steps list shows how many elements survive as each part to the left is added.
-- **Twelve levels.** Each level outlines some elements; write a selector that selects exactly those. The answer is checked by comparing the set of matches with the set of targets, so any equivalent selector is right. The levels go from type and class selectors through the four combinators, attribute selectors, `:not()`, `:nth-child()` and `:has()`. Progress is kept in this site's localStorage.
+The site is hosted on Vercel, and every push to `master` redeploys it.
 
-## Open it locally
-
-No build step or server is needed. Clone the repository and open `index.html` in a browser:
+## Run and test
 
 ```
 git clone https://github.com/abdimannor/tech-world.git
 cd tech-world
-open index.html
-```
-
-On Windows or Linux, double-click the file or drag it into a browser window instead of `open`. The workbench reads the sample document from an iframe, which browsers block on `file://`, so serve the folder for that page:
-
-```
 python3 -m http.server 8752
 ```
 
-## Tests
-
-A Playwright suite (`tests/`) checks that every page loads without errors and has no axe-core violations, that motion is on by default even under Reduce motion and that the pause button's choice is kept, and that the workbench matches, rejects invalid selectors, computes specificity for the Selectors 4 examples, and that every level is solvable and saved.
+Then open http://127.0.0.1:8752/. The workbench reads the sample document from an iframe, which browsers block on `file://`, so the workbench only works when the folder is served.
 
 ```
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
 ```
 
-CI runs the same suite (`.github/workflows/test.yml`) next to the HTML check.
+The Playwright suite runs in Chromium, Firefox and WebKit and starts its own server on port 8752. `npx playwright test --project=chromium` runs it in one browser. It checks that every page loads without console errors and passes axe-core, that the rule picker hits the right lines and the class checkbox empties them, that the task accepts only a selector for the blue line, that the workbench outlines the browser's own matches and rejects invalid selectors, that specificity comes out right for the Selectors 4 examples, that every level is solvable and accepts an equivalent selector, and that motion and the shared course files behave as in the other lessons. CI runs the same suite (`.github/workflows/test.yml`) and an HTML parse and local-link check (`check.yml`).
 
-The site is hosted on Vercel; every push to `master` redeploys it.
+## The course
+
+1. [Hello Web](https://github.com/abdimannor/hello-web): what an element means, apart from how it looks ([live](https://hello-web-kappa.vercel.app/))
+2. Tech World: one external stylesheet, and why a class beats an element selector (this lesson)
+3. [Link Lab](https://github.com/abdimannor/link-lab): the states of a link, and why their order decides the colour ([live](https://link-lab-flax.vercel.app/))
+4. [Dress Code](https://github.com/abdimannor/dress-code): external, internal and inline CSS, and which rule wins the cascade ([live](https://dress-code-bay.vercel.app/))
+
+Previous lesson: [1, Hello Web](https://github.com/abdimannor/hello-web) · Next lesson: [3, Link Lab](https://github.com/abdimannor/link-lab)
 
 ## License
 
